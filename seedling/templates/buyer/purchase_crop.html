@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Purchase {{ crop_type.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-center">Purchase {{ crop_type.name }}</h3>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h5>{{ crop_type.name }}</h5>
+                    {% if crop_type.description %}
+                        <p>Description: {{ crop_type.description }}</p>
+                    {% endif %}
+                    <p>Your Balance: Rp {{ user.ewallet_balance|floatformat:2 }}</p>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.seller.id_for_label }}" class="form-label">Select Seller</label>
+                        {{ form.seller }}
+                        {% if form.seller.errors %}
+                            <div class="text-danger">
+                                {{ form.seller.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.quantity.id_for_label }}" class="form-label">Quantity</label>
+                        {{ form.quantity }}
+                        {% if form.quantity.errors %}
+                            <div class="text-danger">
+                                {{ form.quantity.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3" id="price-info">
+                        <p>Price per unit and total cost will be calculated based on your selected seller.</p>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Purchase</button>
+                        <a href="{% url 'buyer_dashboard' %}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const sellerSelect = document.getElementById('{{ form.seller.id_for_label }}');
+        const quantityInput = document.getElementById('{{ form.quantity.id_for_label }}');
+        const priceInfo = document.getElementById('price-info');
+        
+        const cropData = {
+            {% for crop in crop_type.crops.all %}
+                {% if crop.stock > 0 %}
+                    '{{ crop.farmer.id }}': {
+                        price: {{ crop.price_per_unit }},
+                        stock: {{ crop.stock }},
+                        farmerName: '{{ crop.farmer.username }}'
+                    },
+                {% endif %}
+            {% endfor %}
+        };
+        
+        function updatePriceInfo() {
+            const sellerId = sellerSelect.value;
+            const quantity = parseInt(quantityInput.value) || 0;
+            
+            if (sellerId && cropData[sellerId]) {
+                const crop = cropData[sellerId];
+                const totalCost = (quantity * crop.price).toFixed(2);
+                
+                quantityInput.max = crop.stock;
+                
+                priceInfo.innerHTML = `
+                    <p>Price per unit: Rp ${crop.price.toFixed(2)}</p>
+                    <p>Available from ${crop.farmerName}: ${crop.stock} units</p>
+                    <p>Total Cost: Rp ${totalCost}</p>
+                `;
+            } else {
+                priceInfo.innerHTML = '<p>Please select a seller</p>';
+            }
+        }
+        
+        sellerSelect.addEventListener('change', updatePriceInfo);
+        quantityInput.addEventListener('input', updatePriceInfo);
+        
+        updatePriceInfo();
+    });
+</script>
+{% endblock %}
+{% endblock %}

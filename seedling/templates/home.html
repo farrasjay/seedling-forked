@@ -1,0 +1,472 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Seedling{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-green: #8bc34a;
+        --dark-green: #689f38;
+        --light-green: #dcedc8;
+        --accent-green: #7cb342;
+        --dark-bg: #222;
+        --text-light: #f8f9fa;
+    }
+
+    .seedling-footer {
+            font-weight: bold;
+            color: var(--primary-green) !important;
+        }
+
+    .hero-section {
+        padding: 80px 0;
+        position: relative;
+        color: white;
+        text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+        margin-bottom: 40px;
+        background: url("{% static 'images/hero-background.png' %}");
+        background-size: cover;
+        background-position: center;
+    }
+    
+    .hero-section::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(105, 105, 105, 0.5);
+        z-index: 1;
+    }
+    
+    .hero-section .container {
+        position: relative;
+        z-index: 2;
+    }
+    
+    .feature-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        color: var(--primary-green);
+    }
+    
+    .feature-card {
+        padding: 30px;
+        border-radius: 10px;
+        transition: transform 0.3s, box-shadow 0.3s;
+        height: 100%;
+        border: 1px solid #e9e9e9;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        border-color: var(--primary-green);
+    }
+    
+    .cta-section {
+        background-color: var(--light-green);
+        padding: 60px 0;
+        margin-top: 40px;
+        border-radius: 10px;
+    }
+    
+    .testimonial-img {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 15px;
+        border: 4px solid var(--primary-green);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .testimonial-img:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .testimonial-card {
+        padding: 30px 25px;
+        border-radius: 12px;
+        background-color: white;
+        height: 100%;
+        border: 1px solid #e9e9e9;
+        transition: transform 0.3s, box-shadow 0.3s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    .testimonial-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+        border-color: var(--primary-green);
+    }
+    
+    .testimonial-name {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--dark-green);
+    }
+    
+    .testimonial-position {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 15px;
+    }
+    
+    .testimonial-text {
+        font-style: italic;
+        line-height: 1.6;
+        position: relative;
+        padding: 0 5px;
+    }
+    
+    .testimonial-text::before,
+    .testimonial-text::after {
+        content: '"';
+        font-size: 1.5rem;
+        color: var(--primary-green);
+        font-weight: bold;
+    }
+    
+    .testimonial-section {
+        padding: 60px 0;
+        background-color: #f9f9f9;
+        border-radius: 12px;
+        margin: 30px 0;
+    }
+    
+    .btn-primary {
+        background-color: var(--dark-green);
+        border-color: var(--dark-green);
+    }
+    
+    .btn-primary:hover {
+        background-color: var(--accent-green);
+        border-color: var(--accent-green);
+    }
+    
+    .btn-success {
+        background-color: var(--primary-green);
+        border-color: var(--primary-green);
+    }
+    
+    .btn-success:hover {
+        background-color: var(--dark-green);
+        border-color: var(--dark-green);
+    }
+    
+    .btn-outline-light:hover {
+        background-color: var(--primary-green);
+        border-color: var(--primary-green);
+        color: white;
+    }
+    
+    .section-title {
+        position: relative;
+        display: inline-block;
+        padding-bottom: 10px;
+        margin-bottom: 30px;
+    }
+    
+    .section-title::after {
+        content: "";
+        position: absolute;
+        width: 50px;
+        height: 3px;
+        background-color: var(--primary-green);
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    
+    .accordion-button:not(.collapsed) {
+        background-color: var(--light-green);
+        color: var(--dark-green);
+    }
+    
+    .accordion-button:focus {
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 0.25rem rgba(139, 195, 74, 0.25);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 fw-bold">Connecting Farmers and Buyers</h1>
+        <p class="lead mb-4">A sustainable marketplace for fresh crops and agricultural products</p>
+        {% if not user.is_authenticated %}
+            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                <a href="{% url 'register' %}" class="btn btn-success btn-lg px-4 gap-3">Get Started</a>
+                <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-4">Login</a>
+            </div>
+        {% else %}
+            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                <a href="{% url 'dashboard' %}" class="btn btn-success btn-lg px-4 gap-3">Go to Dashboard</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container px-4 py-5" id="features">
+    <h2 class="text-center section-title">Platform Features</h2>
+    
+    <div class="row g-4 py-4 row-cols-1 row-cols-lg-3">
+        <div class="col d-flex align-items-start">
+            <div class="feature-card shadow-sm bg-white w-100">
+                <div class="text-center">
+                    <div class="feature-icon">
+                        <i class="bi bi-cart-check"></i>
+                    </div>
+                    <h3 class="fs-2">Direct Purchasing</h3>
+                    <p>Buy available crops directly from farmers with real-time inventory and transparent pricing.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col d-flex align-items-start">
+            <div class="feature-card shadow-sm bg-white w-100">
+                <div class="text-center">
+                    <div class="feature-icon">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <h3 class="fs-2">Pre-ordering System</h3>
+                    <p>Reserve upcoming harvests in advance to secure your supply of seasonal crops.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col d-flex align-items-start">
+            <div class="feature-card shadow-sm bg-white w-100">
+                <div class="text-center">
+                    <div class="feature-icon">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                    <h3 class="fs-2">Secure E-Wallet</h3>
+                    <p>Manage transactions easily with our built-in e-wallet system for secure payments.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works Section -->
+<div class="container px-4 py-5">
+    <h2 class="text-center section-title">How It Works</h2>
+    
+    <div class="row g-5 py-5">
+        <div class="col-md-6">
+            <h3 class="fw-bold mb-3 text-dark-green">For Buyers</h3>
+            <div class="d-flex mb-3">
+                <div class="me-3 fs-4 fw-bold" style="color: var(--primary-green)">1.</div>
+                <div>
+                    <h5>Create an account and top up your e-wallet</h5>
+                    <p>Register as a buyer and add funds to start purchasing.</p>
+                </div>
+            </div>
+            <div class="d-flex mb-3">
+                <div class="me-3 fs-4 fw-bold" style="color: var(--primary-green)">2.</div>
+                <div>
+                    <h5>Browse available crops</h5>
+                    <p>Explore current inventory from various farmers in your area.</p>
+                </div>
+            </div>
+            <div class="d-flex mb-3">
+                <div class="me-3 fs-4 fw-bold" style="color: var(--primary-green)">3.</div>
+                <div>
+                    <h5>Purchase or pre-order</h5>
+                    <p>Buy available crops instantly or reserve upcoming harvests.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <h3 class="fw-bold mb-3 text-dark-green">For Farmers</h3>
+            <div class="d-flex mb-3">
+                <div class="me-3 fs-4 fw-bold" style="color: var(--primary-green)">1.</div>
+                <div>
+                    <h5>Register and verify your farm</h5>
+                    <p>Create your profile as a verified supplier on our platform.</p>
+                </div>
+            </div>
+            <div class="d-flex mb-3">
+                <div class="me-3 fs-4 fw-bold" style="color: var(--primary-green)">2.</div>
+                <div>
+                    <h5>List your crops and inventory</h5>
+                    <p>Add your available products, set prices, and manage stock levels.</p>
+                </div>
+            </div>
+            <div class="d-flex mb-3">
+                <div class="me-3 fs-4 fw-bold" style="color: var(--primary-green)">3.</div>
+                <div>
+                    <h5>Receive orders and payments</h5>
+                    <p>Get notified of purchases and track your sales through your dashboard.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="cta-section">
+    <div class="container text-center">
+        <h2 class="mb-4">Ready to get started?</h2>
+        <p class="lead mb-4">Join our growing community of farmers and buyers today!</p>
+        {% if not user.is_authenticated %}
+            <a href="{% url 'register' %}" class="btn btn-success btn-lg px-5 py-3">Create Your Account</a>
+        {% else %}
+            <a href="{% url 'dashboard' %}" class="btn btn-success btn-lg px-5 py-3">Go to Your Dashboard</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Testimonials Section -->
+<div class="testimonial-section">
+    <div class="container px-4 py-2">
+        <h2 class="text-center section-title">What Our Users Say</h2>
+        
+        <div class="row g-4 py-2 row-cols-1 row-cols-md-3">
+            <div class="col">
+                <div class="testimonial-card shadow-sm">
+                    <img src="{% static 'images/placeholder-farmer.png' %}" class="testimonial-img" alt="Farmer">
+                    <h5 class="testimonial-name">Benji Coleman</h5>
+                    <p class="testimonial-position">Rice Farmer, Northtown</p>
+                    <p class="testimonial-text">This platform has helped me connect with buyers directly, increasing my profits and reducing waste from unsold harvests.</p>
+                </div>
+            </div>
+            
+            <div class="col">
+                <div class="testimonial-card shadow-sm">
+                    <img src="{% static 'images/placeholder-buyer.png' %}" class="testimonial-img" alt="Buyer">
+                    <h5 class="testimonial-name">Carl Bundy</h5>
+                    <p class="testimonial-position">Restaurant Owner, Suburbia</p>
+                    <p class="testimonial-text">Pre-ordering crops has transformed how I source ingredients for my restaurant. The quality is excellent and prices are fair.</p>
+                </div>
+            </div>
+            
+            <div class="col">
+                <div class="testimonial-card shadow-sm">
+                    <img src="{% static 'images/placeholder-market.png' %}" class="testimonial-img" alt="Market">
+                    <h5 class="testimonial-name">PT Schedule I</h5>
+                    <p class="testimonial-position">Food Processing Company, Hyland Point</p>
+                    <p class="testimonial-text">The e-wallet system makes bulk purchasing simple and secure. We can now source directly from multiple farmers with ease.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FAQ Section -->
+<div class="container px-4 py-5">
+    <h2 class="text-center section-title">Frequently Asked Questions</h2>
+    
+    <div class="accordion" id="faqAccordion">
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                    How do I sign up as a farmer?
+                </button>
+            </h2>
+            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Register on our platform and select "Farmer" as your role. You'll need to provide details about your farm and crops you produce. Our team will verify your information before activating your account.
+                </div>
+            </div>
+        </div>
+        
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                    How does the payment system work?
+                </button>
+            </h2>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Our platform uses an e-wallet system. Buyers top up their wallets using bank transfers or digital payment methods. When they make a purchase, the funds are securely transferred to the farmer's account after the transaction is confirmed.
+                </div>
+            </div>
+        </div>
+        
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                    What happens if a pre-ordered crop isn't available?
+                </button>
+            </h2>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    In the rare case that a farmer cannot fulfill a pre-order due to crop failure or other circumstances, buyers will receive a full refund to their e-wallet. We work closely with farmers to ensure accurate forecasting and minimize such occurrences.
+                </div>
+            </div>
+        </div>
+        
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                    How is crop quality ensured?
+                </button>
+            </h2>
+            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    We have a rating system that allows buyers to provide feedback on purchases. Farmers with consistently high ratings are highlighted on our platform. Additionally, we conduct periodic quality checks and support sustainable farming practices.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %}
+<!-- Full-width Footer -->
+<footer class="py-5 mt-5" style="background-color: var(--dark-bg); color: var(--text-light);">
+    <div class="container-fluid">
+        <div class="row px-4">
+            <div class="col-md-4 mb-4 mb-md-0">
+                <div class="d-flex align-items-center mb-3">
+                    <img src="{% static 'images/seedling-logo.png' %}" alt="Seedling Logo" style="height: 40px; margin-right: 10px;">
+                    <div class="seedling-footer">
+                        <h5 class="mb-0">Seedling</h5>
+                    </div>
+                </div>
+                <p>Connecting farmers and buyers for a more sustainable agricultural future.</p>
+            </div>
+            
+            <div class="col-md-4 mb-4 mb-md-0">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="#" class="text-white">About Us</a></li>
+                    <li><a href="#" class="text-white">How It Works</a></li>
+                    <li><a href="#" class="text-white">Contact</a></li>
+                    <li><a href="#" class="text-white">Terms of Service</a></li>
+                </ul>
+            </div>
+            
+            <div class="col-md-4">
+                <h5>Contact Us</h5>
+                <p>Email: info@seedling.com<br>
+                Phone: +62 123 456 7890</p>
+            </div>
+        </div>
+        
+        <div class="border-top border-secondary pt-4 mt-4">
+            <p class="text-center mb-0">&copy; {% now "Y" %} Seedling. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+{% endblock %}
+
+{% block extra_js %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.0/font/bootstrap-icons.css">
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Top Up E-Wallet{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-center">Top Up E-Wallet</h3>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <p>Current Balance: Rp {{ user.ewallet_balance|floatformat:2 }}</p>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.amount.id_for_label }}" class="form-label">Amount to Add (Rp)</label>
+                        {{ form.amount }}
+                        {% if form.amount.errors %}
+                            <div class="text-danger">
+                                {{ form.amount.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <p>For demonstration purposes, top-ups are processed immediately without payment confirmation.</p>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success">Add Funds</button>
+                        <a href="{% url 'buyer_dashboard' %}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+importlib_metadata==8.0.0
+ipython==8.12.3
+psycopg2==2.9.10
+tornado==6.4.1
+asgiref==3.8.1
+Django==5.2
+django-extensions==4.1
+psycopg2-binary==2.9.10
+sqlparse==0.5.3
+typing_extensions==4.13.2
+gunicorn==21.2.0
+whitenoise==6.6.0

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Seedling{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #8bc34a;
+            --dark-green: #689f38;
+            --light-green: #dcedc8;
+            --accent-green: #7cb342;
+            --dark-bg: #222;
+            --text-light: #f8f9fa;
+        }
+        
+        body {
+            background-color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background-color: var(--dark-bg) !important;
+            padding: 0.75rem 1rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--primary-green) !important;
+            display: flex;
+            align-items: center;
+        }
+        
+        .navbar-dark .navbar-nav .nav-link {
+            color: var(--text-light);
+            padding: 0.5rem 1rem;
+            transition: color 0.3s;
+        }
+        
+        .navbar-dark .navbar-nav .nav-link:hover {
+            color: var(--primary-green);
+        }
+        
+        .logo-img {
+            height: 40px;
+            margin-right: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--dark-green);
+            border-color: var(--dark-green);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+        
+        .btn-success {
+            background-color: var(--primary-green);
+            border-color: var(--primary-green);
+        }
+        
+        .btn-success:hover {
+            background-color: var(--dark-green);
+            border-color: var(--dark-green);
+        }
+        
+        .btn-info {
+            background-color: #64b5f6;
+            border-color: #64b5f6;
+        }
+        
+        .btn-info:hover {
+            background-color: #2196f3;
+            border-color: #2196f3;
+        }
+        
+        .badge.bg-success {
+            background-color: var(--primary-green) !important;
+        }
+        
+        .badge.bg-primary {
+            background-color: var(--dark-green) !important;
+        }
+        
+        .alert-success {
+            background-color: var(--light-green);
+            border-color: var(--primary-green);
+            color: var(--dark-green);
+        }
+        
+        .card {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: none;
+        }
+        
+        .card-header {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            font-weight: 500;
+            padding: 1rem;
+        }
+        
+        .nav-balance {
+            background-color: var(--dark-green);
+            color: white;
+            border-radius: 20px;
+            padding: 0.25rem 1rem !important;
+            margin: 0 0.5rem;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <img src="{% static 'images/seedling-logo.png' %}" alt="Seedling Logo" class="logo-img">
+                Seedling
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {% if user.is_authenticated %}
+                        {% if user.role == 'user' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'buyer_dashboard' %}">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'transaction_history' %}">Transactions</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'topup_ewallet' %}">Top Up</a>
+                            </li>
+                        {% elif user.role == 'admin' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'farmer_dashboard' %}">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'add_crop' %}">Add Crop</a>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <span class="nav-link nav-balance">Balance: Rp {{ user.ewallet_balance|floatformat:2 }}</span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'register' %}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show mt-3" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    {% block footer %}{% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

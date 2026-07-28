@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Farmer Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>🌾 Dashboard</h1>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Welcome, {{ user.username }}</h5>
+                    <p>Manage your crops and stock below</p>
+                    <div class="btn-group mb-2">
+                        <a href="{% url 'add_crop_type' %}" class="btn btn-success me-2">Add New Crop Type</a>
+                        <a href="{% url 'add_crop' %}" class="btn btn-primary">Add Crop to Your Inventory</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Your Crop Inventory</h5>
+                </div>
+                <div class="card-body">
+                    {% if my_crops %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Crop Name</th>
+                                        <th>Price per Unit</th>
+                                        <th>Current Stock</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for crop in my_crops %}
+                                        <tr>
+                                            <td>{{ crop.crop_type.name }}</td>
+                                            <td>Rp {{ crop.price_per_unit|floatformat:2 }}</td>
+                                            <td>
+                                                {{ crop.stock }}
+                                                {% if crop.stock == 0 %}
+                                                    <span class="badge bg-warning">Out of Stock</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'update_crop_stock' crop.id %}" class="btn btn-sm btn-primary">Update Stock</a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p>You haven't added any crops yet. <a href="{% url 'add_crop' %}">Add your first crop</a>.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Pending Pre-Orders</h5>
+                </div>
+                <div class="card-body">
+                    {% if pending_orders %}
+                        <div class="list-group">
+                            {% for order in pending_orders %}
+                                <div class="list-group-item">
+                                    <h6 class="mb-1">{{ order.crop.crop_type.name }}</h6>
+                                    <p class="mb-1">Buyer: {{ order.buyer.username }}</p>
+                                    <p class="mb-1">Quantity: {{ order.quantity }}</p>
+                                    <p class="mb-1">Total: Rp {{ order.total_price|floatformat:2 }}</p>
+                                    <p class="mb-1">Date: {{ order.created_at|date:"M d, Y" }}</p>
+                                    <small class="text-muted">This order will be automatically fulfilled based on first come, first served when you update the stock.</small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p>No pending pre-orders.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Available Crop Types</h5>
+                </div>
+                <div class="card-body">
+                    {% if all_crop_types %}
+                        <div class="list-group">
+                            {% for crop_type in all_crop_types %}
+                                <div class="list-group-item">
+                                    <h6 class="mb-1">{{ crop_type.name }}</h6>
+                                    {% if crop_type.description %}
+                                        <p class="mb-0 small">{{ crop_type.description }}</p>
+                                    {% endif %}
+                                    
+                                    {% if crop_type.is_selling %}
+                                    <span class="badge bg-success">You're selling this</span>
+                                    {% else %}
+                                        <form method="get" action="{% url 'add_crop' %}" class="mt-2">
+                                            <input type="hidden" name="crop_type_id" value="{{ crop_type.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Add to My Inventory</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p>No crop types available. <a href="{% url 'add_crop_type' %}">Add a new crop type</a>.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

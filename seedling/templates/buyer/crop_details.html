@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ crop_type.name }} Details{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>{{ crop_type.name }} - Available Sellers</h1>
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Choose a Seller</h5>
+                        <a href="{% url 'buyer_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if crop_type.description %}
+                        <div class="alert alert-info">
+                            <p>{{ crop_type.description }}</p>
+                        </div>
+                    {% endif %}
+
+                    {% if available_crops %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Seller</th>
+                                        <th>Price per Unit</th>
+                                        <th>Available Stock</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for crop in available_crops %}
+                                        <tr>
+                                            <td>{{ crop.farmer.username }}</td>
+                                            <td>Rp {{ crop.price_per_unit|floatformat:2 }}</td>
+                                            <td>{{ crop.stock }} units</td>
+                                            <td>
+                                                <form method="post" action="{% url 'purchase_crop' crop_type.id %}">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="seller" value="{{ crop.farmer.id }}">
+                                                    <div class="input-group">
+                                                        <input type="number" name="quantity" value="1" min="1" max="{{ crop.stock }}" class="form-control">
+                                                        <button type="submit" class="btn btn-primary">Buy</button>
+                                                    </div>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p>No sellers currently have this crop in stock.</p>
+                        <a href="{% url 'preorder_crop' crop_type.id %}" class="btn btn-warning">Pre-Order Instead</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

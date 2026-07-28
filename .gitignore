@@ -1,0 +1,10 @@
+.git/
+venv/
+seedlingenv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+*.sqlite3
+*.key
